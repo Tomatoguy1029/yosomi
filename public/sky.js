@@ -320,6 +320,9 @@ function fitScene(){
  if(w===innerWidth&&h===innerHeight)return
  w=innerWidth
  h=innerHeight
+ // 入力位置は背景と同じ高さを基準に、フォーカス前に決める。
+ composer.classList.toggle('compact',w<=600||h<510||matchMedia('(pointer:coarse)').matches)
+ composer.style.setProperty('--scene-height',h+'px')
  for(const layer of [canvas,skyLayer,motion]){
   layer.style.width=w+'px'
   layer.style.height=h+'px'
@@ -332,7 +335,6 @@ function fitKeyboard(){
   keyboardLock=true
   const visible=viewport?.height||innerHeight
   composer.style.setProperty('--visible-height',visible+'px')
-  composer.classList.toggle('compact',visible<510)
  }else if(keyboardLock){
   clearTimeout(settleTimer)
   settleTimer=setTimeout(()=>{

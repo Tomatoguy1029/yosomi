@@ -144,15 +144,30 @@ function showStory(story,slot){
  el.setAttribute('aria-label',message+tr('。閉じて次のコメントへ','. Dismiss and show the next comment'))
  el.onclick=event=>{
   event.stopPropagation()
+  if(el.disabled)return
   const focused=event.detail===0
   clearTimeout(floating.get(el))
   clearTimeout(arrival)
   arrival=null
-  floating.delete(el)
-  el.remove()
-  const next=unread()
-  if(next)showStory(next,el.dataset)
-  if(focused)(mist.lastElementChild||$('#next')).focus({preventScroll:true})
+  const finish=()=>{
+   floating.delete(el)
+   el.remove()
+   const next=unread()
+   if(next&&!modal.open&&!about.open&&!document.hidden)showStory(next,el.dataset)
+   if(focused&&!modal.open&&!about.open)(mist.lastElementChild||$('#next')).focus({preventScroll:true})
+  }
+  if(still.matches){finish();return}
+  el.disabled=true
+  // 自然消滅と同じ文字ごとの動きを、タップ時は残り約0.3秒に縮める。
+  for(const letter of line.children){
+   for(const animation of letter.getAnimations()){
+    const start=Math.max(animation.currentTime??0,duration-1850)
+    animation.currentTime=start
+    animation.playbackRate=6
+   }
+  }
+  el.animate([{opacity:1},{opacity:0}],{duration:310,easing:'ease-in',fill:'forwards'})
+  floating.set(el,setTimeout(finish,315))
  }
  const parts=Array.from(new Intl.Segmenter(english?'en':'ja',{granularity:english?'word':'grapheme'}).segment(message),part=>part.segment)
  const duration=4300+parts.length*69

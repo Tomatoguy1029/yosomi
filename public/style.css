@@ -120,7 +120,7 @@ button.vapor[hidden]{display:none}
 #write:active{transform:scale(.94)}
 @media(max-width:600px){#write{width:54px;height:54px;bottom:max(22px,env(safe-area-inset-bottom))}}
 @media(max-height:580px){#write{width:48px;height:48px;right:14px;bottom:max(12px,env(safe-area-inset-bottom))}#write svg{width:26px}}
-#close{position:absolute;top:max(16px,3svh,env(safe-area-inset-top));left:max(5vw,env(safe-area-inset-left));min-height:44px;gap:7px;font-size:15px;color:white}
+#close{position:absolute;bottom:var(--back-gap);left:max(5vw,env(safe-area-inset-left));min-height:44px;gap:7px;font-size:15px;color:white}
 #close svg{width:20px}
 #about>div{position:sticky;top:0;background:#122952}
 #about p{line-height:1.8;text-wrap:pretty}
@@ -136,19 +136,33 @@ button.vapor[hidden]{display:none}
  #share{margin-top:0}
 }
 
-#compose{position:fixed;top:var(--pan,0px);bottom:auto;height:var(--visible-height,100%);overflow:auto}
-#compose form{min-height:88%}
-#compose.compact form{min-height:100%;padding:62px 5vw 12px;gap:12px}
-#compose.compact #close{top:6px}
-#compose.compact #subject{max-height:3.6em;overflow:auto;font-size:14px}
-#compose.compact textarea{font-size:20px;max-height:min(28svh,calc(var(--visible-height) * .27))}
-#compose.compact footer{margin-top:18px}
+#compose{
+ --back-gap:max(10px,env(safe-area-inset-bottom));
+ position:fixed;top:var(--pan,0px);bottom:auto;height:var(--visible-height,100%);overflow:hidden
+}
+#compose form{
+ height:calc(100% - 48px - var(--back-gap));min-height:0;
+ overflow-y:auto;overscroll-behavior:contain;align-content:safe center
+}
+#compose.compact form{
+ --entry-top:clamp(96px,calc(var(--scene-height) * .21),220px);
+ padding:0 5vw 12px;gap:0;align-content:start;
+ grid-template-rows:var(--entry-top) auto auto auto
+}
+#compose.compact .entry{grid-row:2}
+#compose.compact #subject{
+ grid-row:1;align-self:end;margin-bottom:12px;font-size:14px;overflow:auto;
+ max-height:min(3.6em,calc(var(--entry-top) - 66px))
+}
+#compose.compact textarea{font-size:20px;max-height:4em}
+#compose.compact footer{grid-row:3;margin-top:30px}
+#compose.compact form p{grid-row:4}
 #compose.compact form p:empty{display:none}
 
 /* スマホ縦画面では、願望の下の余白とボタン2つの高さを上側で相殺する。 */
 @media(max-width:600px) and (min-height:481px) and (orientation:portrait){
  main{
-  --wish-gap:clamp(24px,calc(5svh - 2px),34px);
+  --wish-gap:clamp(28px,calc(10svh - 21px),50px);
   min-height:100%;padding-block:calc(100px + var(--wish-gap)) 0
  }
  #wish{margin:0 auto var(--wish-gap)}

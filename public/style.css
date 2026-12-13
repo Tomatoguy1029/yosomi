@@ -144,3 +144,9 @@ button.vapor[hidden]{display:none}
 #compose.compact textarea{font-size:20px;max-height:min(28svh,calc(var(--visible-height) * .27))}
 #compose.compact footer{margin-top:18px}
 #compose.compact form p:empty{display:none}
+
+/* スマホ縦画面では、願望の下の余白とボタン2つの高さを上側で相殺する。 */
+@media(max-width:600px) and (min-height:481px) and (orientation:portrait){
+ main{min-height:100%;padding-block:110px 0}
+ #wish{margin:0 auto 10px}
+}

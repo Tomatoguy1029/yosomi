@@ -10,7 +10,8 @@ let trees=[],c,terrainKey=''
 let phase,ridgeLine,refreshAt=0,active=false
 
 const still=matchMedia('(prefers-reduced-motion: reduce)')
-let w,h,x,y,size,pulse
+let w,h,x,y,size
+const effects=[]
 function line(points,color,width=1,fill=false){
  c.beginPath()
  for(const [u,v] of points)c.lineTo(u,v)
@@ -178,12 +179,10 @@ function paint(){
 }
 function signal(outgoing){
  if(still.matches)return
- pulse={start:performance.now(),outgoing}
- schedule()
+ addEffect({action:'pulse',start:performance.now(),duration:960,outgoing})
 }
-function drawPulse(now){
+function drawPulse(now,pulse){
  const t=Math.min(1,(now-pulse.start)/960)
- if(t>=1){pulse=null;return}
  const progress=pulse.outgoing?t:1-t
  c.save()
  for(let i=0;i<3;i++){
@@ -198,35 +197,46 @@ function drawPulse(now){
  c.restore()
 }
 const receive=()=>signal(false),transmit=()=>signal(true)
-let tick,wake,twinkle
+let tick,wake
+function addEffect(effect){
+ // 連打しても再生中の動きは残す。同じ場所での過度な重なりだけ抑える。
+ if(effects.length>=24||effects.some(e=>e.action===effect.action&&
+    e.outgoing===effect.outgoing&&effect.start-e.start<160&&
+    (['pulse','tower','town'].includes(e.action)||Math.hypot(e.x-effect.x,e.y-effect.y)<18)))return
+ effects.push(effect)
+ schedule()
+}
 document.addEventListener('click',e=>{
  if(still.matches||e.target.closest('button,dialog,header,#wish')||document.querySelector('dialog[open]'))return
  const now=performance.now()
- if(twinkle&&now-twinkle.start<550)return
  const px=e.clientX,py=e.clientY
  const kind=hitEvent(px,py,now,w,h,ridgeLine)
- if(kind==='escape'){twinkle=null;schedule();return}
+ if(kind==='escape'){schedule();return}
  const town=Math.abs(px-w*.32)<w*.165&&Math.abs(py-ridgeLine[px|0])<19
  const tower=Math.abs(px-x)<Math.max(20,size*.13)&&py>=y-20&&py<y+size+5
  const mountain=py>=ridgeLine.far[px|0]-6
  const action=kind||(tower?'tower':town?'town':mountain?'trees':'star')
- twinkle={x:px,y:py,start:now,action,duration:{steam:1700,tower:1800,town:2400,trees:3300,star:1300}[action]}
- schedule()
+ addEffect({x:px,y:py,start:now,action,duration:{steam:1700,tower:1800,town:2400,trees:3300,star:1300}[action]})
 })
 function forest(now){
- const age=twinkle?.action==='trees'?(now-twinkle.start)/1000:10
+ const shakes=effects.filter(e=>e.action==='trees'&&now-e.start<1500)
  for(const {u,v,s,color} of trees){
-  const dx=age<1.5?Math.abs(u-twinkle.x):999
-  const shake=dx<80?Math.sin(age*18-dx*.03)*Math.exp(-age*3.6)*(1-dx/80)*s*.38:0
+  let shake=0
+  for(const e of shakes){
+   const dx=Math.abs(u-e.x)
+   if(dx>=80)continue
+   const age=(now-e.start)/1000
+   shake+=Math.sin(age*18-dx*.03)*Math.exp(-age*3.6)*(1-dx/80)*s*.38
+  }
+  shake=Math.max(-s*.45,Math.min(s*.45,shake))
   for(let j=0;j<3;j++){
    const a=u+shake*j*.31
    line([[a-s*.18,v+3-j*s*.22],[u+shake*(.56+j*.22),v-s*.56-j*s*.22],[a+s*.18,v+3-j*s*.22]],color,1,true)
   }
  }
 }
-function glint(now){
+function glint(now,twinkle){
  const t=(now-twinkle.start)/twinkle.duration
- if(t>=1){twinkle=null;return}
  const px=twinkle.x,py=twinkle.y
  c.save()
  if(twinkle.action==='trees'){
@@ -278,7 +288,7 @@ function schedule(){
  cancelAnimationFrame(tick)
  clearTimeout(wake)
  if(document.hidden)return
- if(active||pulse||twinkle)tick=requestAnimationFrame(update)
+ if(active||effects.length)tick=requestAnimationFrame(update)
  else wake=setTimeout(update,still.matches?60000:Math.max(30,refreshAt-performance.now()))
 }
 function update(){
@@ -287,16 +297,20 @@ function update(){
  c=motion.getContext('2d')
  c.setTransform(motion.width/w,0,0,motion.height/h,0,0)
  c.clearRect(0,0,w,h)
+ for(let i=effects.length-1;i>=0;i--){
+  if(now-effects[i].start>=effects[i].duration)effects.splice(i,1)
+ }
  forest(now)
  active=!still.matches&&landscape(c,w,h,ridgeLine,phase,now)
- if(pulse)drawPulse(now)
- if(twinkle)glint(now)
+ for(const e of effects){
+  if(e.action==='pulse')drawPulse(now,e)
+  else glint(now,e)
+ }
  schedule()
 }
 function restart(){
  refreshAt=0
- twinkle=null
- if(still.matches)pulse=null
+ if(still.matches)effects.length=0
  update()
 }
 window.addEventListener('resize',restart)

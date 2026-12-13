@@ -255,6 +255,13 @@ $('#share').onclick=()=>compose(current)
 $('#next').onclick=()=>request(null,true)
 modal.addEventListener('close',()=>syncStory())
 const drafts=new Map()
+function updateCount(){
+ const used=input.value.length,limit=input.maxLength
+ const count=$('#count')
+ count.textContent=used+' / '+limit
+ count.classList.toggle('full',used>=limit)
+ submit.disabled=!input.value.trim()||used>limit
+}
 function compose(post){
  target=post
  $('#sent').textContent=''
@@ -266,7 +273,7 @@ function compose(post){
  input.setAttribute('aria-label',input.placeholder)
  input.value=drafts.get(post?.id)||''
  submit.firstChild.textContent=tr('電波にのせる','Send')
- submit.disabled=!input.value.trim()
+ updateCount()
  $('form p').textContent=''
  modal.showModal()
  input.focus()
@@ -274,7 +281,7 @@ function compose(post){
 modal.onclose=()=>drafts.set(target?.id,input.value)
 $('#write').onclick=()=>compose(null)
 $('#close').onclick=()=>modal.close()
-input.oninput=()=>{submit.disabled=!input.value.trim();$('form p').textContent=''}
+input.oninput=()=>{updateCount();$('form p').textContent=''}
 $('form').onsubmit=async event=>{
  event.preventDefault()
  submit.disabled=true

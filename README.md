@@ -16,7 +16,7 @@
 | Vercel | 公開時に画面を配信し、投稿・受信のリクエストを処理します。 |
 | Supabase | 願望とコメントを保存し、連投の制限や期限切れコメントの削除を行います。 |
 
-ブラウザからのリクエストは Vercel の `/api/feed` を通ります。Supabase の「No repository connected」は [GitHub との自動同期](https://supabase.com/docs/guides/deployment/branching/github-integration) が未設定という意味です。このプロジェクトはデータベースの変更を CLI で反映します。GitHub に push してもサイトやデータベースは更新されません。
+ブラウザからのリクエストは Vercel の `/api/feed` を通ります。Supabase の「No repository connected」は [GitHub との自動同期](https://supabase.com/docs/guides/deployment/branching/github-integration) が未設定という意味です。このプロジェクトはデータベースの変更を CLI で反映します。GitHub の `main` に push すると Vercel がサイトを自動更新します。データベースの変更は別途反映します。
 
 ## 投稿を確認する
 
@@ -36,4 +36,4 @@ Supabase でプロジェクトを開き、左側の表のアイコン（Table Ed
 - [supabase/migrations/](supabase/migrations/) の SQL を古い順に適用します。初期投稿の本文は含みません。
 - 開発時は Node.js 24 と Vercel CLI を用意し、テスト用 Supabase の接続情報をローカル専用の `.env.local` に設定して、リポジトリ直下で `vercel dev` を実行します。投稿の確認には HTTPS、同一オリジン、Vercel が設定する接続元ヘッダーが必要です。ローカルで条件が揃わない場合はテスト用の保護された環境を使います。
 - サーバー用の環境変数は `SUPABASE_URL`、`SUPABASE_SECRET_KEY`、`YOSOMI_SALT`（十分にランダムな32バイト以上の秘密値）です。本番の秘密鍵と署名用の値は Production にだけ設定します。ブラウザ側のコードや Git に含めないでください。
-- 自動デプロイは [vercel.json](vercel.json) で無効にしています。公開時は対象プロジェクトと環境変数を確認し、公開の判断が済んでから本番デプロイを行います。初回デプロイは本番扱いになる場合があります。
+- [本番サイト](https://yosomi.vercel.app/) は [vercel.json](vercel.json) で `main` だけを自動デプロイの対象にしています。更新結果は Vercel の Deployments で確認できます。

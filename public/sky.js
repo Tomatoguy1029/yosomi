@@ -54,7 +54,6 @@ function paint(){
  const darkness=1-smooth((hour-4.5)/2.5)+smooth((hour-17)/2.5)
  let seed=43
  function rand(){seed=seed*16807%2147483647;return seed/2147483647}
- w=innerWidth;h=innerHeight
  const scale=w<620?.67:.5
  const width=Math.round(w*scale),height=Math.round(h*scale)
  if(canvas.width!==width||canvas.height!==height){
@@ -313,8 +312,47 @@ function restart(){
  if(still.matches)effects.length=0
  update()
 }
-window.addEventListener('resize',restart)
+// キーボードの開閉中も、空・地形・動きの3層は同じ座標系のまま描く。
+const composer=document.querySelector('#compose')
+const viewport=window.visualViewport
+let keyboardLock=false,settleTimer
+function fitScene(){
+ if(w===innerWidth&&h===innerHeight)return
+ w=innerWidth
+ h=innerHeight
+ for(const layer of [canvas,skyLayer,motion]){
+  layer.style.width=w+'px'
+  layer.style.height=h+'px'
+ }
+ restart()
+}
+function fitKeyboard(){
+ if(composer.open){
+  clearTimeout(settleTimer)
+  keyboardLock=true
+  const visible=viewport?.height||innerHeight
+  composer.style.setProperty('--visible-height',visible+'px')
+  composer.classList.toggle('compact',visible<510)
+ }else if(keyboardLock){
+  clearTimeout(settleTimer)
+  settleTimer=setTimeout(()=>{
+   keyboardLock=false
+   document.body.style.removeProperty('--pan')
+   fitScene()
+  },350)
+ }
+ if(keyboardLock){
+  document.body.style.setProperty('--pan',(viewport?.offsetTop||0)+'px')
+ }
+}
+composer.addEventListener('close',fitKeyboard)
+viewport?.addEventListener('resize',fitKeyboard)
+viewport?.addEventListener('scroll',fitKeyboard)
+window.addEventListener('resize',()=>{
+ if(innerWidth!==w||(!composer.open&&!keyboardLock))fitScene()
+ fitKeyboard()
+})
 document.addEventListener('visibilitychange',restart)
 still.addEventListener('change',restart)
-restart()
-export {receive,transmit,still}
+fitScene()
+export {receive,transmit,still,fitKeyboard}

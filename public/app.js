@@ -1,4 +1,4 @@
-import {receive,transmit,still} from './sky.js'
+import {receive,transmit,still,fitKeyboard} from './sky.js'
 const $=s=>document.querySelector(s)
 const modal=$('#compose'), input=$('textarea'), submit=$('footer button')
 let data,current,busy=false,timer
@@ -276,7 +276,8 @@ function compose(post){
  updateCount()
  $('form p').textContent=''
  modal.showModal()
- input.focus()
+ fitKeyboard()
+ input.focus({preventScroll:true})
 }
 modal.onclose=()=>drafts.set(target?.id,input.value)
 $('#write').onclick=()=>compose(null)

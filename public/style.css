@@ -2,7 +2,7 @@
 body,h1,h2,p{margin:0}
 html,body{overflow:hidden;overscroll-behavior:none}
 body{position:fixed;inset:0;display:flex;flex-direction:column;background:#102453;color:white;font-family:"Hiragino Maru Gothic ProN","Hiragino Maru Gothic Pro","Yu Gothic","Hiragino Sans",sans-serif}
-canvas{position:fixed;inset:0;width:100%;height:100%;z-index:-1;image-rendering:pixelated}
+canvas{position:fixed;top:var(--pan,0px);left:0;width:100%;height:100%;z-index:-1;image-rendering:pixelated}
 header,button,h1,dialog>div,form div,footer,#actions{display:flex;align-items:center}
 header{padding:clamp(20px,4vh,48px) 5vw;gap:32px;position:absolute;width:100%;top:0}
 h1{margin-right:auto}
@@ -135,3 +135,12 @@ button.vapor[hidden]{display:none}
  #wish.long{font-size:15px}
  #share{margin-top:0}
 }
+
+#compose{position:fixed;top:var(--pan,0px);bottom:auto;height:var(--visible-height,100%);overflow:auto}
+#compose form{min-height:88%}
+#compose.compact form{min-height:100%;padding:62px 5vw 12px;gap:12px}
+#compose.compact #close{top:6px}
+#compose.compact #subject{max-height:3.6em;overflow:auto;font-size:14px}
+#compose.compact textarea{font-size:20px;max-height:min(28svh,calc(var(--visible-height) * .27))}
+#compose.compact footer{margin-top:18px}
+#compose.compact form p:empty{display:none}

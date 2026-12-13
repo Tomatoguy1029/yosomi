@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="やりたいことを匿名で発信して、誰かのやりたいことを一つずつ受信できます。">
+<title>よそみ</title>
+<link rel="icon" href="/radio.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<canvas aria-hidden="true"></canvas>
+<header>
+<h1><img src="/logo.svg" alt="よそみ"></h1>
+<div id="language"><button lang="ja" aria-label="日本語" aria-pressed="true">JP</button><span aria-hidden="true">/</span><button lang="en" aria-label="English" aria-pressed="false">EN</button></div>
+<button id="info" aria-label="よそみについて"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v.4"/></svg></button>
+</header>
+<main>
+<section id="radio">
+
+<div id="drift">
+<div id="mist" role="status"></div>
+</div>
+<p id="wish" aria-live="polite"></p>
+<div id="actions">
+<button id="next" class="primary">次の電波<svg viewBox="0 0 24 24"><path d="m5 6 6 6-6 6m8-12 6 6-6 6"/></svg></button>
+</div>
+<button id="share" hidden>コメントを書く</button>
+</section>
+<p id="sent" role="status"></p>
+<p id="notice" role="status"></p>
+</main>
+<button id="write" aria-label="発信する" title="発信する" aria-haspopup="dialog" aria-controls="compose"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M5 22.8 6.2 18 19.7 4.5a1.9 1.9 0 0 1 2.7 0l1.1 1.1a1.9 1.9 0 0 1 0 2.7L10 21.8 5 22.8Z" fill="currentColor" stroke-width="1.1"/><path d="m17.4 6.8 3.8 3.8M6.5 18.3l3.2 3.2" stroke="var(--paper)" stroke-width="1.6"/><path d="M7.5 4v7M4 7.5h7" stroke-width="2.3"/></svg></button>
+
+<dialog id="about" aria-labelledby="aboutTitle">
+<div><h2 id="aboutTitle">よそみについて</h2><button aria-label="閉じる">×</button></div>
+<p>誰かのやりたいことを、ひとつずつ眺める場所です。</p>
+<p>「次の電波」で次の投稿へ。自分のやりたいことは、右下のペンから書けます。</p>
+<p>「コメントを書く」から、感想や体験をひとこと送れます。</p>
+<p>コメントは数秒で画面から消えます。タップするとすぐに消えて、ほかに未読のコメントがあれば次のひとつが浮かびます。</p>
+<p>投稿もコメントも匿名です。名前や連絡先は書かないでください。コメントの保存期間は送信から30日間です。</p>
+</dialog>
+<dialog id="compose" aria-label="発信">
+<button type="button" id="close"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 12H3m8-8-8 8 8 8"/></svg><span>戻る</span></button>
+<form>
+<div id="subject" hidden></div>
+<textarea aria-label="やりたいこと" placeholder="ふと、やりたくなったこと" maxlength="140" required autofocus rows="2"></textarea>
+<footer><button class="primary" disabled>電波にのせる<svg viewBox="0 0 24 24"><path d="M3 10 21 3l-7 18-3-8-8-3Zm8 3L21 3"/></svg></button>
+</footer>
+<p role="alert"></p>
+</form>
+</dialog>
+<script type="module" src="app.js"></script>
+</html>

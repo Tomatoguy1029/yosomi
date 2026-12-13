@@ -1,0 +1,7 @@
+.vercel
+.env*
+*.sqlite*
+node_modules
+.DS_Store
+supabase/.temp
+supabase/.branches

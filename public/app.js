@@ -219,11 +219,19 @@ function renderWish(){
 let refreshed=0
 async function request(change,advance=false){
  if(busy)return false
- if(advance&&!change&&Date.now()-refreshed<60000&&data?.feed.some(p=>!seen.has(p.id))){tune();syncStory();return true}
+ if(advance&&!change&&data&&(Date.now()-refreshed<3000||(Date.now()-refreshed<60000&&data.feed.some(p=>!seen.has(p.id))))){tune();syncStory();return true}
  busy=true
  try{
-  const response=await fetch('/api/feed',change?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(change)}:{})
-  if(response.status===422||response.status===429){
+  const headers=current&&!advance?{'X-Yosomi-Focus':String(current.id)}:{}
+  const response=await fetch('/api/feed',change?{method:'POST',headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify(change)}:{headers})
+  if(response.status===429||response.status===403){
+   const error=(await response.json().catch(()=>null))?.error
+   const msg=error?(english?messages[error]:error):tr('少し待ってから、もう一度お試しください。','Please wait a moment and try again.')
+   if(modal.open)$('form p').textContent=msg
+   else notice(msg)
+   return false
+  }
+  if(response.status===422){
    const error=(await response.json()).error
    $('form p').textContent=english?messages[error]||'Please check your message.':error
    return false
